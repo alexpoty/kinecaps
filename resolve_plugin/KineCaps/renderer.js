@@ -10,4 +10,5 @@ async function open() {
   btn.disabled = false;
 }
 btn.addEventListener('click', open);
-open(); // open the app once as soon as the panel appears
+const first = new URLSearchParams(location.search).get('msg');
+if (first) { status.textContent = first; status.className = 'err'; } else { open(); }
