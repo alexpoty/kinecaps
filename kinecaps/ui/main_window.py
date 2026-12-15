@@ -151,7 +151,8 @@ def _tool(text, tip, fn):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("KineCaps")
+        from kinecaps import __version__
+        self.setWindowTitle(f"KineCaps v{__version__}")
         self.resize(1480, 940)
         self.bridge = ResolveBridge()
         self.settings = QSettings("KineCaps", "KineCaps")
