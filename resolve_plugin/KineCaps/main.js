@@ -70,11 +70,15 @@ ipcMain.handle('launch', () => {
   return pending;
 });
 
-app.whenReady().then(() => {
+// One window only: launch KineCaps straight away and close this launcher on success.
+// The small panel is shown only if something went wrong, to display the reason.
+app.whenReady().then(async () => {
+  const r = await launch().catch((e) => ({ ok: false, text: `Error: ${e.message}` }));
+  if (r.ok) { app.quit(); return; }
   const win = new BrowserWindow({
     width: 380, height: 270, title: 'KineCaps', backgroundColor: '#1b1b1e',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), nodeIntegration: false, contextIsolation: true },
   });
-  win.loadFile(path.join(__dirname, 'index.html'));
+  win.loadFile(path.join(__dirname, 'index.html'), { query: { msg: r.text } });
 });
 app.on('window-all-closed', () => app.quit());
