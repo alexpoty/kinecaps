@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<title>KineCaps</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1b1b1e; color: #e8e8ea; font: 14px -apple-system, sans-serif; text-align: center; }
+  h1 { margin: 4px 0 20px; font-size: 24px; }
+  button { width: 100%; padding: 16px; border: 0; border-radius: 8px; background: #e0533d; color: #fff; font-size: 17px; font-weight: 600; cursor: pointer; }
+  button:hover { background: #ea6650; }
+  button:disabled { opacity: .55; cursor: default; }
+  #status { margin-top: 16px; color: #a0a0a8; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+  #status.err { color: #ff8a75; text-align: left; }
+</style>
+</head>
+<body>
+<h1>KineCaps</h1>
+<button id="open">Open KineCaps</button>
+<div id="status" role="status"></div>
+<script src="renderer.js"></script>
+</body>
+</html>

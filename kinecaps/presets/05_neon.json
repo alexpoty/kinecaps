@@ -1,0 +1,104 @@
+{
+  "name": "Neon",
+  "layout": {
+    "pos_x": 0.5,
+    "pos_y": 0.72,
+    "max_width": 0.82,
+    "align": "center",
+    "line_spacing": 1.0,
+    "word_spacing": 0.28,
+    "max_lines": 2
+  },
+  "segmentation": {
+    "max_words": 3,
+    "max_chars": 18,
+    "pause_split": 0.45,
+    "min_duration": 0.35,
+    "extend_to_next": 0.25,
+    "split_on_punct": true,
+    "case": "none",
+    "strip_punct": true
+  },
+  "text": {
+    "font": "Unbounded",
+    "weight": 700,
+    "italic": false,
+    "size": 0.045,
+    "tracking": 0.0,
+    "fill": {
+      "mode": "solid",
+      "color": "#E9FDFF",
+      "color2": "#FFFFFF",
+      "angle": 90
+    },
+    "stroke_width": 0.0,
+    "stroke_color": "#000000",
+    "shadow": false,
+    "shadow_color": "#000000",
+    "shadow_opacity": 0.55,
+    "shadow_blur": 0.12,
+    "shadow_dx": 0.0,
+    "shadow_dy": 0.06,
+    "glow": true,
+    "glow_color": "#00E5FF",
+    "glow_strength": 0.6,
+    "glow_radius": 0.16
+  },
+  "active": {
+    "enabled": true,
+    "color_enabled": true,
+    "color": "#FF4FD8",
+    "scale": 1.06,
+    "box_enabled": false,
+    "box_color": "#7B3BFF",
+    "box_opacity": 1.0,
+    "box_padding": 0.14,
+    "box_radius": 0.22,
+    "upcoming_opacity": 1.0,
+    "reveal_words": false,
+    "transition": 0.12
+  },
+  "accent": {
+    "enabled": true,
+    "auto": "longest",
+    "keywords": "",
+    "min_len": 5,
+    "every_phrase": false,
+    "font": "Unbounded",
+    "weight": 900,
+    "italic": false,
+    "size_mult": 1.45,
+    "fill": {
+      "mode": "gradient",
+      "color": "#FF4FD8",
+      "color2": "#00E5FF",
+      "angle": 0
+    },
+    "uppercase": false,
+    "own_line": true,
+    "wipe": true,
+    "wipe_color": "#FFFFFF",
+    "wipe_duration": 0.45,
+    "punch_scale": 1.08
+  },
+  "anim": {
+    "in_type": "slide_up",
+    "in_duration": 0.28,
+    "in_ease": "out_cubic",
+    "stagger": 0.04,
+    "slide_distance": 0.35,
+    "blur_amount": 0.35,
+    "out_type": "slide_up",
+    "out_duration": 0.12,
+    "out_ease": "in_cubic",
+    "motion_blur": true
+  },
+  "box": {
+    "enabled": false,
+    "color": "#000000",
+    "opacity": 0.55,
+    "padding_x": 0.35,
+    "padding_y": 0.18,
+    "radius": 0.3
+  }
+}
