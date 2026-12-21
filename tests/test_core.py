@@ -44,3 +44,33 @@ def test_roundtrip():
 def test_misc():
     assert fps_rational(29.97) == "30000/1001" and fps_rational(25) == "25"
     assert _srt_time(3661.5) == "01:01:01,500"
+
+
+def test_overlay_goes_to_timeline_bin():
+    from types import SimpleNamespace as N
+    from kinecaps.core.resolve_bridge import ResolveBridge
+
+    def folder(name):
+        f = N(name=name, subs=[], clips=[])
+        f.GetName, f.GetSubFolderList = (lambda: name), (lambda: f.subs)
+        return f
+    root, mine = folder("Master"), folder("Reel 14")
+    root.subs.append(mine)
+    st = N(cur=root)
+
+    def add(parent, name):
+        parent.subs.append(folder(name)); return parent.subs[-1]
+    mp = N(GetRootFolder=lambda: root, AddSubFolder=add, GetCurrentFolder=lambda: st.cur,
+           SetCurrentFolder=lambda f: setattr(st, "cur", f),
+           ImportMedia=lambda ps: st.cur.clips.extend(ps) or list(ps), AppendToTimeline=lambda c: c)
+    tl = N(name="Reel 14", AddTrack=lambda k: True, GetTrackCount=lambda k: 2, SetTrackName=lambda *a: True)
+    tl.GetName = lambda: tl.name
+    b = ResolveBridge()
+    b._project = lambda: N(GetMediaPool=lambda: mp)
+    b._timeline = lambda: tl
+    b.timeline_info = lambda: {"start_frame": 0, "fps": 25.0}
+    b.insert_overlay("/a.mov", 0, 10)
+    assert mine.clips == ["/a.mov"] and st.cur is root and len(root.subs) == 1
+    tl.name = "Reel 15"
+    b.insert_overlay("/b.mov", 0, 10)
+    assert [f.name for f in root.subs] == ["Reel 14", "Reel 15"]

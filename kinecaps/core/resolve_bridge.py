@@ -163,15 +163,19 @@ class ResolveBridge:
         info = self.timeline_info()
         mp = pr.GetMediaPool()
         root = mp.GetRootFolder()
-        target = None
-        for f in root.GetSubFolderList() or []:
-            if f.GetName() == BIN_NAME:
-                target = f
+        # same bin as Resolve Motion: named after the timeline, reused if it exists
+        bin_name = tl.GetName() or BIN_NAME
+        target = next((f for f in root.GetSubFolderList() or [] if f.GetName() == bin_name), None)
         if target is None:
-            target = mp.AddSubFolder(root, BIN_NAME)
+            target = mp.AddSubFolder(root, bin_name)
+        before = mp.GetCurrentFolder()
         if target:
             mp.SetCurrentFolder(target)
-        items = mp.ImportMedia([path])
+        try:
+            items = mp.ImportMedia([path])
+        finally:
+            if before:
+                mp.SetCurrentFolder(before)
         if not items:
             raise RuntimeError("Resolve did not import the subtitle file")
         item = items[0]

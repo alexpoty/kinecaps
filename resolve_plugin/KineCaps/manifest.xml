@@ -3,7 +3,7 @@
     <Plugin>
         <Id>com.kinecaps.launcher</Id>
         <Name>KineCaps Subtitles</Name>
-        <Version>0.0.1</Version>
+        <Version>0.0.2</Version>
         <Description>Opens KineCaps animated subtitles</Description>
         <FilePath>main.js</FilePath>
     </Plugin>
