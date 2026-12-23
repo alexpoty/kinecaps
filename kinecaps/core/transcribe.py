@@ -62,9 +62,9 @@ def ensure_ffmpeg_on_path() -> None:
     except Exception:
         return
     d = os.path.join(os.path.expanduser("~"), ".kinecaps", "bin")
-    os.makedirs(d, exist_ok=True)
     link = os.path.join(d, "ffmpeg")
     try:
+        os.makedirs(d, exist_ok=True)
         if os.path.realpath(link) != os.path.realpath(exe):
             if os.path.lexists(link):
                 os.remove(link)

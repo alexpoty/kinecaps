@@ -74,6 +74,9 @@ def test_overlay_goes_to_timeline_bin():
     tl.name = "Reel 15"
     b.insert_overlay("/b.mov", 0, 10)
     assert [f.name for f in root.subs] == ["Reel 14", "Reel 15"]
+    graphics = add(root, "04_GRAPHICS"); tl.name = "Reel 16"  # the user's own project structure
+    b.insert_overlay("/c.mov", 0, 10)
+    assert len(root.subs) == 3 and [f.name for f in graphics.subs] == ["Reel 16"]
 
 
 def _hub_file(tmp, folder, client=True):

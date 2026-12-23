@@ -7,6 +7,7 @@ from __future__ import annotations
 import glob
 import importlib.util
 import os
+import re
 import sys
 import time
 from typing import Callable
@@ -25,6 +26,16 @@ _PATHS = {
 }
 
 BIN_NAME = "KineCaps"
+GRAPHICS_BIN = re.compile(r"^\d*[\s_.-]*graphics$", re.I)  # "04_GRAPHICS" in the user's project structure
+
+
+def graphics_bin(root):
+    """The project's own graphics bin, at the top or one level down (same rule as Resolve Motion)."""
+    top = root.GetSubFolderList() or []
+    for f in [*top, *(s for t in top for s in t.GetSubFolderList() or [])]:
+        if GRAPHICS_BIN.match(f.GetName() or ""):
+            return f
+    return None
 
 
 def _load_dvr_module():
@@ -163,11 +174,12 @@ class ResolveBridge:
         info = self.timeline_info()
         mp = pr.GetMediaPool()
         root = mp.GetRootFolder()
-        # same bin as Resolve Motion: named after the timeline, reused if it exists
+        # same bin as Resolve Motion: named after the timeline, inside the project's graphics bin if it has one
         bin_name = tl.GetName() or BIN_NAME
-        target = next((f for f in root.GetSubFolderList() or [] if f.GetName() == bin_name), None)
+        home = graphics_bin(root) or root
+        target = next((f for f in home.GetSubFolderList() or [] if f.GetName() == bin_name), None)
         if target is None:
-            target = mp.AddSubFolder(root, bin_name)
+            target = mp.AddSubFolder(home, bin_name)
         before = mp.GetCurrentFolder()
         if target:
             mp.SetCurrentFolder(target)
