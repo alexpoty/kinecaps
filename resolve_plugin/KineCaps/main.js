@@ -19,7 +19,7 @@ function run(cmd, args) {
 }
 
 async function findPid() {
-  const out = await run('/usr/bin/pgrep', ['-u', String(process.getuid()), '-f', '--', '-m kinecaps\\.app$']);
+  const out = await run('/usr/bin/pgrep', ['-u', String(process.getuid()), '-f', '--', '-m kinecaps\\.app( |$)']);
   return out ? Number(out.split('\n')[0]) : 0;
 }
 

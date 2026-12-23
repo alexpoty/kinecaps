@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpin
                                QMenu, QMessageBox, QProgressBar, QPushButton, QScrollArea, QSplitter,
                                QTabWidget, QToolButton, QVBoxLayout, QWidget)
 
+from ..core import hub
 from ..core import transcribe as tr
 from ..core.export import export_srt, ffmpeg_exe, render_overlay
 from ..core.model import Style, Word, words_from_json, words_to_json
@@ -157,6 +158,7 @@ class MainWindow(QMainWindow):
         self.bridge = ResolveBridge()
         self.settings = QSettings("KineCaps", "KineCaps")
         self.out_dir = self.settings.value("out_dir", str(Path.home() / "Movies" / "KineCaps" / "Exports"))
+        self.hub_folder: str | None = None  # folder of the Motion project this window was opened with
         self.style = self._load_builtin_first()
         self.preset_key: str | None = None
         self.words: list[Word] = demo_words()
@@ -832,7 +834,7 @@ class MainWindow(QMainWindow):
     # ================================================================== export
     def _sub(self, name: str) -> Path:
         """Output folder layout: <out>/Renders, <out>/SRT, <out>/Projects, <out>/Audio"""
-        p = Path(self.out_dir) / name
+        p = Path(self.out_dir) / (hub.FOLDERS[name] if self.hub_folder else name)
         p.mkdir(parents=True, exist_ok=True)
         return p
 
@@ -843,7 +845,7 @@ class MainWindow(QMainWindow):
     def choose_out_dir(self):
         d = QFileDialog.getExistingDirectory(self, "Where to save renders", self.out_dir)
         if d:
-            self.out_dir = d
+            self.out_dir, self.hub_folder = d, None
             self.settings.setValue("out_dir", d)
             self._show_out_dir()
             self.lbl_status.setText(f"Renders will be saved to: {d}")
@@ -1012,6 +1014,46 @@ class MainWindow(QMainWindow):
                 "canvas": [self.canvas_w, self.canvas_h, self.fps]}
         Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         self.lbl_status.setText(f"Project saved: {path}")
+
+    def open_from_hub(self, path: str):
+        """Continue with a project sent by Resolve Motion: its words, folder, frame size and client."""
+        try:
+            d = hub.load(path)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            QMessageBox.warning(self, "Resolve Motion", f"Could not open the project:\n{e}")
+            return
+        self.setWindowState((self.windowState() & ~Qt.WindowMinimized) | Qt.WindowActive)
+        self.raise_()
+        self.activateWindow()
+        if self.worker and self.worker.isRunning():
+            QMessageBox.information(self, "Busy", "Wait for the current task to finish, then open the project again.")
+            return
+        same = self.hub_folder == d["folder"]
+        if self._undo and QMessageBox.question(
+                self, "Resolve Motion", f"Open “{d['project']}” from Motion?\nThe words in this window are replaced (Undo brings them back)."
+                ) != QMessageBox.Yes:
+            return
+        self._push_undo()
+        self.words, self.manual = d["words"], False
+        self.out_dir = self.hub_folder = d["folder"]  # for this window only, the saved folder stays as it was
+        self._show_out_dir()
+        self.media_offset = 0.0
+        self.rec.offset.setValue(0.0)
+        if d.get("media") and os.path.exists(d["media"]):
+            self._set_media(d["media"])
+            self._bg_cache_t = None
+            self.cb_bg.setCurrentIndex(2)
+        w, h, fps = d["canvas"]
+        self._set_canvas(int(w), int(h), float(fps))
+        if same:
+            self.resegment()  # keep the style the user has been working on
+        else:
+            self._apply_style(hub.dress(self.style, d.get("client")))
+        self.timeline.zoom_fit()
+        if self.words:
+            self.seek(self.words[0].start)
+        self.setWindowTitle(f"{d['project']} · KineCaps")
+        self.lbl_status.setText(f"Opened from Motion: {d['project']}")
 
     def open_project(self):
         path, _ = QFileDialog.getOpenFileName(self, "Open project", str(self._sub("Projects")), "KineCaps (*.kinecaps)")
